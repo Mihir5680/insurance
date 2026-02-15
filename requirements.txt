@@ -1,0 +1,18 @@
+# prompt: make full req text file with minor details 
+streamlit
+pandas
+numpy
+scikit-learn
+joblib
+h5py
+matplotlib
+streamlit
+tensorflow
+pandas
+numpy
+scikit-learn
+joblib
+streamlit
+pandas
+numpy
+scikit-learn
