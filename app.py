@@ -1,45 +1,16 @@
 import streamlit as st
 import pandas as pd
-import numpy as np
 import joblib
 import os
 from tensorflow.keras.models import load_model
 
 # -----------------------------
-# 🎨 Page Configuration
+# Page Config (Simple)
 # -----------------------------
-st.set_page_config(
-    page_title="Insurance Charge Predictor 💰",
-    page_icon="💰",
-    layout="centered"
-)
+st.set_page_config(page_title="Insurance Charge Predictor")
 
 # -----------------------------
-# 💅 Dynamic Theme Style
-# -----------------------------
-st.markdown("""
-<style>
-.main {
-    background: linear-gradient(135deg, #e0f7fa, #f1f8e9);
-}
-.stButton>button {
-    background: linear-gradient(90deg, #00c853, #64dd17);
-    color: white;
-    border-radius: 12px;
-    height: 3em;
-    width: 100%;
-    font-size: 18px;
-    font-weight: bold;
-    box-shadow: 3px 3px 15px rgba(0,0,0,0.3);
-}
-.stButton>button:hover {
-    transform: scale(1.05);
-}
-</style>
-""", unsafe_allow_html=True)
-
-# -----------------------------
-# 📦 Load Model & Scaler
+# Load Model & Scaler
 # -----------------------------
 @st.cache_resource
 def load_artifacts():
@@ -51,29 +22,24 @@ def load_artifacts():
 model, sc = load_artifacts()
 
 # -----------------------------
-# 🏥 Title
+# Title
 # -----------------------------
-st.title("🏥 Smart Insurance Charge Predictor")
-st.markdown("### AI Based Medical Cost Estimator 💡")
+st.title("Insurance Charge Predictor")
 
 # -----------------------------
-# 👤 User Inputs
+# User Inputs (Vertical)
 # -----------------------------
-col1, col2 = st.columns(2)
+age = st.slider("Age", 18, 65, 30)
+bmi = st.number_input("BMI", 15.0, 50.0, 25.0, step=0.1)
+children = st.slider("Children", 0, 5, 1)
 
-with col1:
-    age = st.slider("🎂 Age", 18, 65, 30)
-    bmi = st.number_input("⚖ BMI", 15.0, 50.0, 25.0, step=0.1)
-    children = st.slider("👶 Children", 0, 5, 1)
-
-with col2:
-    sex = st.selectbox("🧑 Gender", ["female", "male"])
-    smoker = st.selectbox("🚬 Smoker", ["no", "yes"])
-    region = st.selectbox("🌍 Region", 
-                          ["southwest", "southeast", "northwest", "northeast"])
+sex = st.selectbox("Gender", ["female", "male"])
+smoker = st.selectbox("Smoker", ["no", "yes"])
+region = st.selectbox("Region", 
+                      ["southwest", "southeast", "northwest", "northeast"])
 
 # -----------------------------
-# 🔄 Preprocessing
+# Preprocessing
 # -----------------------------
 def preprocess_input(age, bmi, children, sex, smoker, region):
 
@@ -101,7 +67,7 @@ def preprocess_input(age, bmi, children, sex, smoker, region):
     return sc.transform(input_encoded)
 
 # -----------------------------
-# 🎯 Risk Calculator
+# Risk Calculator
 # -----------------------------
 def calculate_risk(age, bmi, smoker):
     score = 0
@@ -114,9 +80,9 @@ def calculate_risk(age, bmi, smoker):
     return score
 
 # -----------------------------
-# 🔮 Prediction
+# Prediction
 # -----------------------------
-if st.button("🔍 Predict Insurance Charge"):
+if st.button("Predict Insurance Charge"):
 
     scaled_input = preprocess_input(age, bmi, children, sex, smoker, region)
     prediction = model.predict(scaled_input)
@@ -124,22 +90,11 @@ if st.button("🔍 Predict Insurance Charge"):
 
     risk_score = calculate_risk(age, bmi, smoker)
 
-    # 🎨 Dynamic Risk Display
+    st.write("Estimated Insurance Charge:", round(predicted_charge, 2))
+
     if risk_score <= 1:
-        st.success(f"💰 Estimated Charge: ${predicted_charge:,.2f}")
-        st.info("🟢 Low Risk Profile")
+        st.write("Risk Profile: Low")
     elif risk_score == 2:
-        st.warning(f"💰 Estimated Charge: ${predicted_charge:,.2f}")
-        st.warning("🟡 Medium Risk Profile")
+        st.write("Risk Profile: Medium")
     else:
-        st.error(f"💰 Estimated Charge: ${predicted_charge:,.2f}")
-        st.error("🔴 High Risk Profile")
-
-    # 📊 Risk Meter
-    st.progress(min(risk_score * 30, 100))
-
-    # 🎈 Celebration
-    if predicted_charge < 10000:
-        st.balloons()
-    else:
-        st.snow()
+        st.write("Risk Profile: High")
